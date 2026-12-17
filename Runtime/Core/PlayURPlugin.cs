@@ -452,6 +452,13 @@ namespace PlayUR
                 instance.prolificFromStandaloneLoginInfo = r["prolific"];
                 Log("Standalone login info - prolific: " + instance.prolificFromStandaloneLoginInfo);
                 //todo: experiment id and group id are returned by this, do we want it?
+                
+                //need to grab r["params"] and pass it to the URLParameters tool
+                //r["params"] may look like this: "{&quot;PROLIFIC_PID&quot;:&quot;6b127504a0d31bfe4b530fb6&quot;,&quot;STUDY_ID&quot;:&quot;6ac9d64bcf73919aab8a8d5f&quot;,&quot;SESSION_ID&quot;:&quot;0sy89t3ev1rn&quot;,&quot;experimentID&quot;:&quot;206&quot;,&quot;experimentGroupID&quot;:&quot;1430&quot;}"
+                //need to handle the HTML encoded quotes and convert it to a dictionary
+                var unescaped = System.Net.WebUtility.HtmlDecode(r["params"].ToString());
+                var dict = JsonConvert.DeserializeObject<Dictionary<string, string>>(unescaped);
+                instance.urlExtraSuffixFromStandalone = new Dictionary<string, string>();
             }
         }
 
@@ -770,7 +777,7 @@ namespace PlayUR
                     configuration.mturkparams = result["params"];
                 }
 
-
+                //unused path as far as I can tell...
                 if (result.HasKey("urlExtraSuffix"))
                 {
                     instance.urlExtraSuffixFromStandalone = new Dictionary<string, string>();
@@ -2152,7 +2159,7 @@ namespace PlayUR
 #if UNITY_EDITOR
                 urlExtraSuffixFromStandalone = new Dictionary<string, string>();
                 var text = Settings.forceUrlParametersInEditor; 
-                var unescaped = Uri.UnescapeDataString(text);
+                var unescaped = Uri.EscapeUriString(text);
                 unescaped.Split('&').Select(pair => pair.Split('=')).ToList().ForEach(kvp =>
                 {
                     if (kvp.Length == 2)
