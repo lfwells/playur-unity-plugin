@@ -459,6 +459,11 @@ namespace PlayUR
                 var unescaped = System.Net.WebUtility.HtmlDecode(r["params"].ToString());
                 var dict = JsonConvert.DeserializeObject<Dictionary<string, string>>(unescaped);
                 instance.urlExtraSuffixFromStandalone = new Dictionary<string, string>();
+
+                if (instance.GetURLParameter("PROLIFIC_PID") != null)
+                {
+                    instance.configuration.prolificID = instance.GetURLParameter("PROLIFIC_PID");
+                }
             }
         }
 
